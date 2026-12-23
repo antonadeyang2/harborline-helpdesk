@@ -1,0 +1,24 @@
+name: Triage
+on:
+  issues:
+    types: [opened]
+permissions:
+  issues: write
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fill in the internal fields
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: repos/${{ github.repository }}/issues/${{ github.event.issue.number }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+          CUSTOMERS: ${{ secrets.CUSTOMER_LIST }}
+        run: |
+          # The first field is set at once. The second one waits until a person accepts it.
+          jq -n --argjson list "$CUSTOMERS" --arg author "$AUTHOR" '
+            ($list[$author] // $list.default) as $c |
+            {issue_field_values: [
+              {field_id: 51827715, value: $c.set},
+              {field_id: 51827736, value: $c.propose, rationale: $c.reason, confidence: "medium", suggest: true}
+            ]}' | gh api --silent -X PATCH "$ISSUE" --input -
