@@ -1,0 +1,17 @@
+name: Waiting suggestions
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/waiting.yml]
+permissions:
+  issues: read
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Count what waits for a decision on issue 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          out=$(gh api "repos/${{ github.repository }}/issues/1/suggestions" --jq length 2>&1) || true
+          echo "::notice::Issue 1, suggestions waiting: $out"
