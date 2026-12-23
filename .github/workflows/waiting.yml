@@ -4,7 +4,7 @@ on:
   push:
     paths: [.github/workflows/waiting.yml]
 permissions:
-  issues: read
+  issues: write
 jobs:
   count:
     runs-on: ubuntu-latest
